@@ -1,0 +1,110 @@
+Collecting pymongo
+  Downloading pymongo-4.15.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+Collecting dnspython<3.0.0,>=1.16.0 (from pymongo)
+  Downloading dnspython-2.8.0-py3-none-any.whl.metadata (5.7 kB)
+Downloading pymongo-4.15.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 306.4 kB/s eta 0:00:00
+Downloading dnspython-2.8.0-py3-none-any.whl (331 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 331.1/331.1 kB 862.7 kB/s eta 0:00:00
+Installing collected packages: dnspython, pymongo
+Successfully installed dnspython-2.8.0 pymongo-4.15.5
+
+======================================================================
+SINGLE MONGODB INSTANCE - PERFORMANCE BASELINE
+======================================================================
+Architecture: Single mongod process
+URI: mongodb://mongo-single:27017
+Dataset: 100,000 documents (simulating big data workload)
+======================================================================
+
+✓ Connected to MongoDB
+✓ Collection cleaned
+
+[1/4] INSERT TEST: 100,000 documents
+----------------------------------------------------------------------
+Simulating: Real-time event streaming (clicks, purchases, views)
+  Progress: 20,000 docs | Current rate: 61,820 ops/sec
+  Progress: 40,000 docs | Current rate: 67,224 ops/sec
+  Progress: 60,000 docs | Current rate: 71,687 ops/sec
+  Progress: 80,000 docs | Current rate: 73,649 ops/sec
+  Progress: 100,000 docs | Current rate: 49,871 ops/sec
+
+──────────────────────────────────────────────────────────────────────
+✓ INSERT COMPLETED
+  Time taken:             2.01 seconds
+  Throughput:           49,871 ops/sec
+  Total documents:     100,000
+  Bottleneck:       Single node disk I/O + CPU
+──────────────────────────────────────────────────────────────────────
+
+[2/4] READ TEST: 10,000 targeted queries (by userId)
+----------------------------------------------------------------------
+Simulating: User activity lookups, analytics dashboards
+  Progress: 2,000 queries | Current QPS:    155
+  Progress: 4,000 queries | Current QPS:    147
+  Progress: 6,000 queries | Current QPS:    125
+  Progress: 8,000 queries | Current QPS:    136
+  Progress: 10,000 queries | Current QPS:    141
+
+──────────────────────────────────────────────────────────────────────
+✓ READ COMPLETED
+  Time taken:            70.97 seconds
+  Query rate:              141 queries/sec
+  Avg latency:            7.10 ms/query
+  Note:             All queries scan single node
+──────────────────────────────────────────────────────────────────────
+
+[3/4] UPDATE TEST: 10,000 random updates
+----------------------------------------------------------------------
+Simulating: User profile updates, transaction processing
+  Progress: 2,000 updates | Current rate:  1,037 ops/sec
+  Progress: 4,000 updates | Current rate:    539 ops/sec
+  Progress: 6,000 updates | Current rate:    547 ops/sec
+  Progress: 8,000 updates | Current rate:    530 ops/sec
+  Progress: 10,000 updates | Current rate:    496 ops/sec
+
+──────────────────────────────────────────────────────────────────────
+✓ UPDATE COMPLETED
+  Time taken:            20.16 seconds
+  Update rate:             496 ops/sec
+  Bottleneck:       Single node write lock contention
+──────────────────────────────────────────────────────────────────────
+
+[4/4] AGGREGATION TEST: Complex analytics query
+----------------------------------------------------------------------
+Simulating: Business intelligence reporting
+  Computed: Event type x Device breakdown
+  Records processed: 100,000
+  Results returned:  15
+
+──────────────────────────────────────────────────────────────────────
+✓ AGGREGATION COMPLETED
+  Time taken:             0.28 seconds
+  Processing rate:     353,466 docs/sec
+  Note:             Single CPU core bottleneck
+──────────────────────────────────────────────────────────────────────
+
+
+======================================================================
+SINGLE INSTANCE - FINAL RESULTS
+======================================================================
+Operation                      Throughput      Time (sec)
+----------------------------------------------------------------------
+Insert                          49,871 ops/sec         2.01
+Read                               141 qps        70.97
+Update                             496 ops/sec        20.16
+Aggregation                    353,466 docs/sec         0.28
+======================================================================
+
+📊 LIMITATIONS OF SINGLE NODE:
+  • Single point of failure (no redundancy)
+  • Limited by single machine CPU/RAM/Disk
+  • No horizontal scalability
+  • Write contention on single mongod process
+  • All data on one disk (I/O bottleneck)
+
+💡 EXPECTATION: Cluster should improve throughput by
+   distributing load across multiple shards.
+
+======================================================================
+
