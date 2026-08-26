@@ -26,28 +26,15 @@ The project is designed as a hands-on demonstration of distributed database arch
 
 ### Sharded Cluster
 
-```text
-                         Application / Benchmark
-                                  |
-                                  v
-                            Mongos Router
-                            Port 27017
-                                  |
-                     +------------+------------+
-                     |                         |
-                     v                         v
-              Shard A Replica Set       Shard B Replica Set
-              +------+------+            +------+------+
-              |      |      |            |      |      |
-             A1     A2     A3           B1     B2     B3
-              |      |      |            |      |      |
-              +------+------+            +------+------+
-                     |
-                     |
-              Config Server Replica Set
-              +------+------+ 
-              |      |      |
-             cfg1   cfg2   cfg3
+```mermaid
+flowchart TD
+    App["Application / Benchmark"] --> Mongos["Mongos Router<br/>Port 27017"]
+
+    Mongos --> ShardA["Shard A Replica Set<br/>(A1 | A2 | A3)"]
+
+    Mongos --> ShardB["Shard B Replica Set<br/>(B1 | B2 | B3)"]
+
+    Mongos -.-> Config["Config Server Replica Set<br/>(cfg1 | cfg2 | cfg3)"]
 ```
 
 ### Components
